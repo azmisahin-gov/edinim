@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
 
@@ -40,6 +41,7 @@ acquire seçenekleri:
   -delivery-place "<yer>"
   -audio-only            Yalnız ses dosyaları
   -yes                   Onay sormadan başla
+  -pause                 Bitince Enter bekle (BASLAT.bat kullanır)
   -allow-non-removable   YALNIZ TEST (VHD); gerçek delilde kullanmayın
 
 Güvenlik: kaynak asla yazılmaz; sistem/boot diski reddedilir.
@@ -149,6 +151,7 @@ func runAcquire(args []string, stdout, stderr io.Writer) int {
 	deliveryPlace := fs.String("delivery-place", "", "teslim yeri")
 	audioOnly := fs.Bool("audio-only", false, "yalnız ses dosyaları")
 	yes := fs.Bool("yes", false, "onay sormadan başla")
+	pause := fs.Bool("pause", false, "bitince Enter bekle")
 	allowNonRemovable := fs.Bool("allow-non-removable", false, "YALNIZ TEST")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -160,6 +163,12 @@ func runAcquire(args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintf(stderr, "HATA: %v\n", err)
 		return 1
+	}
+	if *pause {
+		defer func() {
+			fmt.Fprint(stdout, "\nKapatmak için Enter tuşuna basın...")
+			_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
+		}()
 	}
 
 	in := bufio.NewReader(os.Stdin)
@@ -240,7 +249,9 @@ func runAcquire(args []string, stdout, stderr io.Writer) int {
 		DeliveredAt: *deliveredAt, DeliveryPlace: *deliveryPlace,
 		AudioOnly: *audioOnly, AllowNonRemovable: *allowNonRemovable,
 	}
-	res, err := imaging.Run(context.Background(), plan, func(p imaging.Progress) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	res, err := imaging.Run(ctx, plan, func(p imaging.Progress) {
 		if p.BytesTotal > 0 {
 			fmt.Fprintf(stdout, "\r  %s %3d%%  %s", p.Phase, p.BytesDone*100/p.BytesTotal, p.Current)
 		}

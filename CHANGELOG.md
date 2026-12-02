@@ -17,6 +17,13 @@
 
 Henüz yok: cihaz numaralandırma, salt-okunur koruma, Tier 1/Tier 2 motoru.
 
+## v0.2.1 — 2026-12-02
+
+- **Başlatma:** `BASLAT.bat` artık `acquire -pause` çağırır; çift tıkla sihirbaz
+  açılır, iş bitince pencere kapanmaz.
+- **İptal:** Ctrl+C iptalinde salt-okunurluk temizliği çalışır (`signal` bağlamı).
+- **Sürüm:** kaynak `0.2.1`; Release etiketi `v0.2.1`.
+
 ## v0.2.0 — 2026-12-02
 
 Windows Tier 1 edinme motoru.
