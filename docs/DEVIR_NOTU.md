@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| Sürüm | **v0.2.0** (Windows Tier 1) |
+| Sürüm | **v0.2.1** (Windows Tier 1) |
 | Testler | `go test ./...` yeşil; CI üç OS |
 | Hazır | Windows cihaz, salt-okunur, Tier 1 kopya, manifest v2/v1, `disk.json`, `verify` |
 | Eksik | Tier 2, Linux/macOS, GUI, gerçek USB saha testi |
