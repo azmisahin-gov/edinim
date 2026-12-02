@@ -14,14 +14,15 @@ import (
 
 const (
 	ioctlDiskGetDiskAttributes = 0x000700F0
-	diskAttributeReadOnly      = 1
+	diskAttributeReadOnly      = 2
 )
 
+// GET_DISK_ATTRIBUTES: Version, Reserved1, Attributes (DWORDLONG).
+// DISK_ATTRIBUTE_READ_ONLY = 0x2; 0x1 OFFLINE'dır.
 type getDiskAttributes struct {
 	Version    uint32
 	Reserved1  uint32
 	Attributes uint64
-	Reserved2  uint32
 }
 
 type windowsGuard struct {

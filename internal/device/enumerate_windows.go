@@ -25,7 +25,7 @@ const (
 	busTypeMmc                  = 13
 	busTypeVirtual              = 14
 	busTypeFileBackedVirtual    = 15
-	diskAttributeReadOnly       = 1
+	diskAttributeReadOnly       = 2
 )
 
 type storagePropertyQuery struct {
@@ -77,11 +77,12 @@ type volumeDiskExtents struct {
 	Extents             [1]diskExtent
 }
 
+// GET_DISK_ATTRIBUTES: Version, Reserved1, Attributes (DWORDLONG).
+// DISK_ATTRIBUTE_READ_ONLY = 0x2; 0x1 OFFLINE'dır.
 type getDiskAttributes struct {
 	Version    uint32
 	Reserved1  uint32
 	Attributes uint64
-	Reserved2  uint32
 }
 
 type diskInfo struct {
