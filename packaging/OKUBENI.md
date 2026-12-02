@@ -1,4 +1,4 @@
-# Edinim 0.2.1 — Hızlı kullanım
+# Edinim 0.2.2 — Hızlı kullanım
 
 1. Zip'i **yeni ve boş** bir klasöre açın.
 2. `BASLAT.bat` dosyasına çift tıklayın. Araç **yönetici iznini kendisi ister**.

@@ -17,6 +17,12 @@
 
 Henüz yok: cihaz numaralandırma, salt-okunur koruma, Tier 1/Tier 2 motoru.
 
+## v0.2.2 — 2026-12-02
+
+- **USB kimliği:** USB VID/PID, SetupAPI ile seri numarası eşleştirilerek okunur;
+  bulunamazsa boş kalır (uydurulmaz).
+- **Test:** `parseUSBInstance` ve `serialMatches` Windows birim testleri.
+
 ## v0.2.1 — 2026-12-02
 
 - **Başlatma:** `BASLAT.bat` artık `acquire -pause` çağırır; çift tıkla sihirbaz
