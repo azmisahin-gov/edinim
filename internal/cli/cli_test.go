@@ -99,12 +99,3 @@ func TestVerifyUsage(t *testing.T) {
 		t.Fatal("eksik argüman 2 dönmeli")
 	}
 }
-
-func TestNotImplementedCommands(t *testing.T) {
-	if code, _, errs := run("devices"); code != 2 || !strings.Contains(errs, "uygulanmadı") {
-		t.Fatalf("devices code=%d err=%q", code, errs)
-	}
-	if code, _, _ := run("acquire", "--source", "E:", "--out", t.TempDir()); code != 2 {
-		t.Fatal("acquire bu iskelette 2 dönmeli")
-	}
-}

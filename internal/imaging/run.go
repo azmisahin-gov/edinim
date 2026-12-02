@@ -409,11 +409,6 @@ func safeRoot(d device.Device) string {
 func insideVolume(src, target string) bool {
 	s := filepath.Clean(src)
 	t := filepath.Clean(target)
-	sv := filepath.VolumeName(s)
-	tv := filepath.VolumeName(t)
-	if sv != "" && strings.EqualFold(sv, tv) {
-		return true
-	}
 	rel, err := filepath.Rel(s, t)
 	if err != nil {
 		return false
