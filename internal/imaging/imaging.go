@@ -1,10 +1,8 @@
-// Package imaging, edinme işinin planını ve sonucunu tanımlar. Tier 1
-// mantıksal dosya kopyasıdır; Tier 2 tam aygıt imajıdır. Uygulama platform
-// katmanında yapılır; bu paket saf sözleşmedir.
+// Package imaging, Tier 1 mantıksal kopya ve Tier 2 imaj işlerinin planını,
+// ilerlemesini ve sonucunu tanımlar. Tier 2 henüz uygulanmadı.
 package imaging
 
 import (
-	"context"
 	"errors"
 )
 
@@ -19,14 +17,20 @@ const (
 
 // Plan, tek bir edinme işinin girdisidir.
 type Plan struct {
-	DeviceID             string
-	SourceRoot           string
+	Source               string
 	TargetDir            string
 	Tier                 Tier
 	HardwareWriteBlocker bool
 	Operator             string
 	OperatorRegistry     string
 	Organization         string
+	DeliveredBy          string
+	DeliveredRegistry    string
+	DeliveredAt          string
+	DeliveryPlace        string
+	AudioOnly            bool
+	// AllowNonRemovable yalnız testlerde (VHD) kullanılır; gerçek delilde false.
+	AllowNonRemovable bool
 }
 
 // Progress, uzun süren işlerde kullanıcıya gösterilecek ilerlemedir.
@@ -39,6 +43,8 @@ type Progress struct {
 
 // Result, tamamlanan edinmenin özetidir.
 type Result struct {
+	PackageDir   string
+	ZipPath      string
 	Files        int
 	Bytes        int64
 	ImagePath    string
@@ -46,10 +52,5 @@ type Result struct {
 	ManifestPath string
 }
 
-// ErrNotImplemented, bu derlemede edinme motoru olmadığını söyler.
-var ErrNotImplemented = errors.New("edinme motoru bu derlemede uygulanmadı")
-
-// Run, planı uygular. İptal edilebilir; yarıda kalan iş "tamam" sayılmaz.
-func Run(ctx context.Context, p Plan, progress func(Progress)) (Result, error) {
-	return Result{}, ErrNotImplemented
-}
+// ErrNotImplemented, istenen kademe bu derlemede yoksa döner.
+var ErrNotImplemented = errors.New("istenen edinme kademesi bu derlemede uygulanmadı")

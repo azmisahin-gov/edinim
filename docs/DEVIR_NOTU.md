@@ -7,10 +7,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v0.1.0** (iskelet) |
+| Sürüm | **v0.2.0** (Windows Tier 1) |
 | Testler | `go test ./...` yeşil; CI üç OS |
-| Hazır | manifest v2, v1 uyumu, hash zinciri, SHA-256, `verify` CLI |
-| Eksik | cihaz numaralandırma, salt-okunur, Tier 1/Tier 2 motoru |
+| Hazır | Windows cihaz, salt-okunur, Tier 1 kopya, manifest v2/v1, `disk.json`, `verify` |
+| Eksik | Tier 2, Linux/macOS, GUI, gerçek USB saha testi |
 | Dil | Go 1.23+, stdlib önceliği, cgo yok |
 
 Hızlı doğrulama:

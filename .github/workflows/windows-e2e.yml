@@ -1,0 +1,81 @@
+name: windows-e2e
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: true
+
+      - name: build
+        run: go build -o edinim.exe ./cmd/edinim
+
+      - name: create VHD (Z:)
+        shell: powershell
+        run: |
+          @"
+          create vdisk file=C:\test.vhd maximum=300 type=expandable
+          select vdisk file=C:\test.vhd
+          attach vdisk
+          create partition primary
+          format fs=fat32 quick label=DELILTEST
+          assign letter=Z
+          "@ | diskpart
+          New-Item -ItemType Directory -Force Z:\DCIM\Voice | Out-Null
+          Set-Content -Path Z:\DCIM\Voice\a.wav -Value 'RIFF....WAVE'
+          Set-Content -Path Z:\b.txt -Value 'abc'
+          New-Item -ItemType Directory -Force 'Z:\Bos Klasor' | Out-Null
+          Set-Content -Path 'Z:\Bos Klasor\turkce.txt' -Value 'x'
+          Get-ChildItem Z:\ -Recurse | Select-Object -ExpandProperty FullName
+
+      - name: devices
+        run: .\edinim.exe devices
+
+      - name: acquire (Tier 1)
+        run: |
+          .\edinim.exe acquire -source Z: -out C:\out -operator "Test Kullanici" -yes -allow-non-removable
+          if ($LASTEXITCODE -ne 0) { throw "acquire basarisiz: $LASTEXITCODE" }
+
+      - name: verify
+        run: |
+          $m = Get-ChildItem C:\out\Edinim_*\delil.v2.json | Select-Object -First 1
+          if (-not $m) { throw 'delil.v2.json yok' }
+          .\edinim.exe verify $m.FullName
+          if ($LASTEXITCODE -ne 0) { throw "verify basarisiz: $LASTEXITCODE" }
+
+      - name: artifacts
+        run: |
+          $p = Get-ChildItem C:\out\Edinim_* -Directory | Select-Object -First 1
+          foreach ($f in @('delil.json','delil.v2.json','disk.json','delil.log')) {
+            if (-not (Test-Path (Join-Path $p.FullName $f))) { throw "$f yok" }
+          }
+          if (-not (Test-Path ($p.FullName + '.zip'))) { throw 'zip yok' }
+          $v1 = Get-Content (Join-Path $p.FullName 'delil.json') -Raw | ConvertFrom-Json
+          if ($v1.schema -ne 'akis.delil.v1') { throw 'v1 sema yanlis' }
+          if (-not $v1.files -or $v1.files.Count -lt 2) { throw 'v1 dosya listesi eksik' }
+          $d = Get-Content (Join-Path $p.FullName 'disk.json') -Raw | ConvertFrom-Json
+          if ($d.schema -ne 'akis.disk.v1') { throw 'disk semasi yanlis' }
+          if (-not $d.content.directories) { throw 'disk directories yok' }
+          Write-Host 'ARTIFACTS OK'
+
+      - name: system disk reddi
+        run: |
+          .\edinim.exe acquire -source C: -out C:\out2 -operator "Test" -yes
+          if ($LASTEXITCODE -eq 0) { throw 'sistem diski kabul edildi' }
+          Write-Host 'SYSTEM REJECT OK'
+
+      - name: cleanup
+        if: always()
+        shell: powershell
+        run: |
+          @"
+          select vdisk file=C:\test.vhd
+          detach vdisk
+          "@ | diskpart

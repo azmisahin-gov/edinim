@@ -6,10 +6,10 @@ USB, SD kart ve harici disklerden **delil edinme** için bağımsız, tek dosya,
 çapraz platform motor. AKİS'in (bilirkişi raporlama uygulaması) yanında çalışır;
 tarayıcıdan bağımsızdır ve hiçbir veriyi dışarı göndermez.
 
-> **Durum: iskelet (v0.1.0).** Manifest v2, hash zinciri, SHA-256, v1 uyum
-> katmanı, `verify` komutu ve testler hazır. **Cihaz numaralandırma, salt-okunur
-> koruma ve edinme motoru henüz uygulanmadı**; `devices` ve `acquire` komutları
-> açıkça "uygulanmadı" der. Yol haritası: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Durum: v0.2.0 — Windows Tier 1.** Cihaz numaralandırma, salt-okunur
+> doğrulama, mantıksal dosya kopyası, SHA-256, manifest v2 + AKİS uyumlu v1,
+> `disk.json`, hash zincirli günlük ve `verify` hazır. **Tier 2 (tam imaj) ve
+> Linux/macOS henüz yok.** Yol haritası: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Neden ayrı araç?
 
