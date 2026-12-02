@@ -1,77 +1,106 @@
 # Devir notu — Edinim
 
-> Bu dosya yeni ajanın ilk okumasıdır. Repo iskeleti hazır; sıradaki iş
-> Windows çekirdeğidir.
+> Yeni ajanın ilk okuması. **v0.2.2 Windows Tier 1 sahada çalıştı.**
+> Bu dosya kısa tutulur; ayrıntı `docs/` altındadır.
 
 ## 1. Durum
 
 | | |
 |---|---|
 | Sürüm | **v0.2.2** (Windows Tier 1) |
-| Testler | `go test ./...` yeşil; CI üç OS |
-| Hazır | Windows cihaz, salt-okunur, Tier 1 kopya, manifest v2/v1, `disk.json`, `verify` |
-| Eksik | Tier 2, Linux/macOS, GUI, gerçek USB saha testi |
+| Testler | `go test ./...` yeşil; CI Ubuntu/Windows/macOS + `-race`; `windows-e2e` VHD yeşil |
+| Hazır | Cihaz numaralandırma, salt-okunur + doğrulama, Tier 1 kopya, SHA-256, manifest v2 + v1, `disk.json`, ZIP, `verify`, USB VID/PID (SetupAPI) |
+| Eksik | Tier 2 (tam imaj), Linux/macOS, GUI, kod imzalama/SBOM |
 | Dil | Go 1.23+, stdlib önceliği, cgo yok |
+| Platform | Windows 10/11 x64 (öncelik) |
 
-Hızlı doğrulama:
+## 2. Saha testi
+
+- **2026-12-02:** Kullanıcı gerçek USB ile **Edinim 0.2.2**'yi çalıştırdı ve
+  “çalışıyor” onayı verdi.
+- Doğrulanan akış: indirme → `BASLAT.bat` → UAC → sihirbaz → Tier 1 paket →
+  AKİS'te **Delil paketi yükle**.
+- Cihaz modeli/seri/VID-PID bu nota **yazılmadı** (uydurma yok; değerler paketten
+  gelir).
+- Sınır: tek kullanıcı/cihaz. Farklı USB denetleyicileri (özellikle seri no
+  bildirmeyenler) için ek saha testi önerilir.
+
+## 3. Neler var
+
+- `internal/device/enumerate_windows.go`: sürücü harfi, model/seri/kapasite,
+  bus türü, birim etiketi/seri no, sistem diski işareti.
+- `internal/device/usbids_windows.go`: SetupAPI ile USB VID/PID; seri eşleşmesi
+  yoksa boş.
+- `internal/readonly/guard_windows.go`: `diskpart` ile salt-okunur;
+  `IOCTL_DISK_GET_DISK_ATTRIBUTES` ile doğrulama; iş sonunda temizlik.
+- `internal/imaging/run.go`: Tier 1 kopya, akış SHA-256, dosya zamanları,
+  `delil.v2.json` + `delil.json` + `disk.json` + `delil.log` + ZIP.
+- `internal/cli`: `devices`, `acquire` (sihirbaz + bayraklar), `verify`.
+- `packaging/BASLAT.bat`: `acquire -pause`; çift tıkla sihirbaz, bitince bekler.
+- `.github/workflows`: `ci` (3 OS), `windows-e2e` (VHD), `release` (`v*` etiketi).
+- AKİS v2.499: “Edinim 0.2.2'yi indir” GitHub Release asset'ini indirir;
+  PowerShell 1.6 “Eski araç (1.6)” düğmesinde **yedek** durur.
+
+## 4. Sıradaki işler (öncelik sırası)
+
+1. **Tier 2 — tam aygıt imajı**: `\\.\PhysicalDriveN`, sektör hizalı okuma,
+   SHA-256 (yazarken) + geri okuma doğrulaması, bozuk sektör haritası, iptal/
+   devam, `incomplete` işareti. Ham `.dd`; zstd isteğe bağlı.
+2. **GUI ön inceleme / envanter (kullanıcı fikri)**: dosyayı/davayı almadan önce
+   cihazda **ne var** (ses/video/resim/metin sayıları, boyutlar, dizin ağacı)
+   gösteren yönetici olmayan bir ön ekran. **İçerik analizi değildir**; rapora
+   girmez. Envanterin manifest v2'ye opsiyonel alan olarak eklenmesi kararı
+   verilmedi.
+3. **Linux/macOS**: `.bat` bu platformlarda yok; native launcher/paketleme
+   (MSI, .pkg, deb/rpm). Platform katmanı arayüzleri hazır; uygulama yok.
+4. **Kod imzalama, SBOM, yeniden üretilebilir derleme**.
+5. **E01/AFF4** gerekli mi? (Faz 3 kararı)
+
+## 5. Kararlar bekliyor
+
+- GUI envanteri yalnız çalışma ekranı mı, manifest/raporda da görünecek mi?
+  (Öneri: yalnız çalışma ekranı; rapor kapsamı dışında.)
+- Tier 2 imajının AKİS'te gösterimi (ayrı ürün işi).
+- E01 zorunlu mu, ham `.dd` yeterli mi?
+- Linux/macOS önceliği.
+- PowerShell 1.6 yedeği ne zaman kaldırılacak? (Şimdilik dursun.)
+- Kod imzalama sertifikası sağlanacak mı?
+
+## 6. Tuzaklar
+
+- **`DISK_ATTRIBUTE_READ_ONLY = 0x2`**; `0x1` **OFFLINE**'dır.
+- `GET_DISK_ATTRIBUTES` 16 bayttır: `Version`, `Reserved1`, `Attributes`
+  (`DWORDLONG`). `Version = sizeof` (16).
+- `diskpart` yönetici ister; çıktısı yerelleştirilmiş olabilir. Güvenilir kapı
+  **IOCTL doğrulamasıdır**.
+- VHD testlerinde `--allow-non-removable` gerekir; gerçek delilde kullanılmaz.
+- Yol boşlukları: UAC yeniden başlatmada yolu tırnakla.
+- `-pause` yalnız `BASLAT.bat` içindir; CI'da kullanılmaz (asar).
+- `WalkDir` “System Volume Information” gibi dizinlerde izin hatası verebilir;
+  uyarı yaz ve devam et.
+- Hedef, kaynak sürücünün içinde olamaz; aynı fiziksel disk reddedilir.
+- VID/PID **en iyi çaba**dır; seri eşleşmezse boş kalır, uydurulmaz.
+
+## 7. Hızlı doğrulama
 
 ```bash
 gofmt -l . && go vet ./... && go test ./... && go build ./...
 go run ./cmd/edinim verify testdata/manifest.example.json
 ```
 
-## 2. Neler yapıldı
+Windows'ta:
 
-- Repo yapısı, CI matrisi, `.gitignore`, PR şablonu.
-- `internal/manifest`: v2 şema, doğrulama, atomik kayıt, dosya özeti denetimi.
-- `internal/delilv1`: AKİS'in okuduğu v1 kopyası (VID/PID ve birim harfleri dahil).
-- `internal/logchain`: hash zinciri + kurcalama testleri.
-- `internal/hash`: akış SHA-256 + bilinen vektör.
-- `internal/device`, `internal/readonly`, `internal/imaging`: sözleşmeler (uygulama yok).
-- `internal/cli`: `version`, `devices`, `verify`, `acquire`; uygulanmayanlar açık hata verir.
-- Belgeler: PRD, mimari, manifest, güvenlik, test, yol haritası, ADR-0001.
-- Kurgusal örnek manifest ve `testdata/icerik/ornek/a.txt`.
+```bat
+edinim.exe devices
+edinim.exe acquire -source E: -out D:\delil -operator "Ad Soyad"
+edinim.exe verify D:\delil\Edinim_...\delil.v2.json
+```
 
-## 3. Sıradaki adımlar (sırayla)
+## 8. “Bitti” tanımı
 
-1. **Windows cihaz numaralandırma** (`internal/device/device_windows.go`)
-   - `\\.\PhysicalDriveN` + SetupAPI/CfgMgr32 veya `Win32_DiskDrive`.
-   - Model, seri, VID/PID, kapasite, bölüm tablosu, birim seri no.
-   - `IsSystem`/`IsBoot` doğru doldurulmalı; `SafeSource` testi genişletilmeli.
-   - PowerShell/`Get-Disk` **kullanılmayacak**.
-2. **Salt-okunur** (`internal/readonly/readonly_windows.go`)
-   - Yalnız `GENERIC_READ`; yazma tanıtıcısı yok.
-   - `Set` + `Verify` + `Release`; `Method()` rapora yazılacak metni döndürür.
-   - Doğrulanamazsa edinme durmalı.
-3. **Tier 1 kopya** (`internal/imaging`)
-   - Dosya ağacı, hedef yapısı (`icerik/<cihaz-kökü>/<kaynak yol>`).
-   - Akış SHA-256, ilerleme, iptal, hata yolları.
-   - Manifest v2 + v1 kopyası; `verify` ile doğrulanabilir paket.
-4. **Uçtan uca Windows testi** (CI'da VHD)
-   - VHD oluştur/bağla; FAT32/exFAT; Tier 1; `verify`.
-5. **AKİS uyum kontrolü**
-   - Üretilen `delil.json` AKİS'e yüklenmeli; VID/PID görünmeli.
-
-## 4. Kararlar bekliyor
-
-- Tier 2 imajının AKİS'te gösterimi (ayrı ürün işi).
-- E01/AFF4 gerekli mi? (Faz 3)
-- Linux/macOS zamanlaması.
-- Kod imzalama sertifikası.
-- Otomatik algılama (tepsi) gerekli mi? (Öneri: yalnız bildirim.)
-
-## 5. Tuzaklar
-
-- **PowerShell'e bağımlılık yok.** Win32 API kullanın; sürüm/ortam farkı azalır.
-- **UTF-8**: Türkçe metinler; Windows konsolu için çıktı kodlaması ayarlanmalı.
-- **Yol boşlukları**: tüm süreç başlatmalarda yolu tırnaklayın.
-- **Sessiz hata yok**: bozuk sektör, izin hatası, çıkarılan cihaz görünür olmalı.
-- **Test önce**: yeni davranış için kıran test yazın.
-- **Manifest değişirse** `docs/MANIFEST.md` + `delilv1` + örnek manifest birlikte.
-
-## 6. "Bitti" tanımı
-
-- `gofmt -l .` boş, `go vet ./...` temiz, `go test ./...` yeşil (üç OS).
-- Yeni güvenlik kuralı testli; hata yolları sessiz değil.
-- Manifest/şema değiştiyse belge + v1 eşlemesi güncel.
-- Commit Türkçe, tek konu; PR açıklaması ne/neden/test içerir.
+- `gofmt -l .` boş, `go vet`, `go test`, `go build` temiz (üç OS).
+- Yeni davranış için **önce kıran test**.
+- Manifest/şema değiştiyse `docs/MANIFEST.md` + `internal/delilv1` + örnek güncel.
+- Güvenlik kuralı değiştiyse `docs/SECURITY.md` güncel.
+- Hata yolları sessiz değil; kullanıcı ne yapacağını görüyor.
+- Commit Türkçe, tek konu.

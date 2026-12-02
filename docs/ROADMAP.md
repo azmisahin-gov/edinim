@@ -41,6 +41,7 @@ sistem diski reddedilir; salt-okunur doğrulanmadan kopya başlamaz.
 ## Faz 2 — Arayüz ve dağıtım
 
 - [ ] İnce GUI (Wails/Fyne) veya terminal ilerleme çubuğu
+- [ ] **GUI ön inceleme/envanter:** davayı almadan önce cihazda ne var (ses/video/resim/metin sayıları, boyut, dizin ağacı); içerik analizi değil, rapora girmez
 - [ ] Yönetici olmayan tepsi bildirimi (otomatik edinme yok)
 - [ ] İmzalı MSI; sürüm/commit/binary SHA-256
 - [ ] AKİS'te Tier 2 paket gösterimi (ayrı ürün işi)
@@ -50,6 +51,7 @@ sistem diski reddedilir; salt-okunur doğrulanmadan kopya başlamaz.
 - [ ] `device_linux.go`, `readonly_linux.go`, `device_darwin.go`, `readonly_darwin.go`
 - [ ] Loop device / `hdiutil` ile CI sistem testleri
 - [ ] Paketleme (deb/rpm, notarized pkg)
+- Not: `.bat` Linux/macOS'ta yok; native launcher gerekir.
 
 ## Faz 4 — Doğrulama ve olgunluk
 

@@ -8,9 +8,10 @@ Bu dosya gelecek ajanlar için kısa ve güncel bağlamdır.
 | | |
 |---|---|
 | Sürüm | **v0.2.2** (Windows Tier 1) |
-| Testler | `go test ./...` yeşil; CI üç OS'ta çalışır |
-| Hazır | manifest v2, v1 uyum katmanı, hash zinciri, SHA-256, `verify` CLI |
-| Eksik | cihaz numaralandırma, salt-okunur koruma, Tier 1/Tier 2 motoru |
+| Testler | `go test ./...` yeşil; CI Ubuntu/Windows/macOS + `-race`; `windows-e2e` VHD yeşil |
+| Hazır | Windows cihaz, salt-okunur + doğrulama, Tier 1 kopya, SHA-256, manifest v2/v1, `disk.json`, ZIP, `verify`, USB VID/PID |
+| Eksik | Tier 2 (tam imaj), Linux/macOS, GUI, kod imzalama |
+| Saha testi | **2026-12-02 gerçek USB ile geçti** (v0.2.2) |
 | Devir | [`docs/DEVIR_NOTU.md`](docs/DEVIR_NOTU.md) |
 
 ## Değişmez ürün kuralları
@@ -71,5 +72,6 @@ go run ./cmd/edinim verify testdata/manifest.example.json
 
 ## Sıradaki iş
 
-`docs/DEVIR_NOTU.md` → "Sıradaki adımlar". İlk hedef: Windows'ta cihaz
-numaralandırma + salt-okunur + Tier 1 kopya. Ayrıntılı kabul ölçütleri PRD'de.
+`docs/DEVIR_NOTU.md` → “Sıradaki işler”. Öncelik: **Tier 2 tam imaj**.
+Ardından GUI ön inceleme/envanter fikri ve Linux/macOS. Ayrıntılı kabul
+ölçütleri `docs/PRD.md` ve `docs/ROADMAP.md` içinde.

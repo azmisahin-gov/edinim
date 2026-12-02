@@ -93,6 +93,9 @@ AKİS raporu yazar; **Edinim** delili alır. İki araç birbirinden bağımsızd
 3. Linux/macOS hangi fazda?
 4. Kurumsal kod imzalama sertifikası sağlanacak mı?
 5. Otomatik cihaz algılama (tepsi) gerekli mi, yoksa isteğe bağlı mı?
+6. GUI ön inceleme/envanter (davayı almadan önce cihazda ne var) gerekli mi;
+   yalnız çalışma ekranı mı, manifest/raporda da görünecek mi?
+7. Linux/macOS hangi fazda, `.bat` yerine native launcher nasıl paketlenecek?
 
 ## 9. MVP kabul ölçütleri
 

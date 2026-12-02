@@ -9,7 +9,7 @@ tarayıcıdan bağımsızdır ve hiçbir veriyi dışarı göndermez.
 > **Durum: v0.2.2 — Windows Tier 1.** Cihaz numaralandırma, salt-okunur
 > doğrulama, mantıksal dosya kopyası, SHA-256, manifest v2 + AKİS uyumlu v1,
 > `disk.json`, hash zincirli günlük ve `verify` hazır. **Tier 2 (tam imaj) ve
-> Linux/macOS henüz yok.** Yol haritası: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> Linux/macOS henüz yok.** **Saha testi: 2026-12-02 gerçek USB ile geçti.** Yol haritası: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Neden ayrı araç?
 
