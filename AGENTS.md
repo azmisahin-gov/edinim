@@ -7,7 +7,7 @@ Bu dosya gelecek ajanlar için kısa ve güncel bağlamdır.
 
 | | |
 |---|---|
-| Sürüm | **v0.2.1** (Windows Tier 1) |
+| Sürüm | **v0.2.2** (Windows Tier 1) |
 | Testler | `go test ./...` yeşil; CI üç OS'ta çalışır |
 | Hazır | manifest v2, v1 uyum katmanı, hash zinciri, SHA-256, `verify` CLI |
 | Eksik | cihaz numaralandırma, salt-okunur koruma, Tier 1/Tier 2 motoru |

@@ -6,7 +6,7 @@ USB, SD kart ve harici disklerden **delil edinme** için bağımsız, tek dosya,
 çapraz platform motor. AKİS'in (bilirkişi raporlama uygulaması) yanında çalışır;
 tarayıcıdan bağımsızdır ve hiçbir veriyi dışarı göndermez.
 
-> **Durum: v0.2.1 — Windows Tier 1.** Cihaz numaralandırma, salt-okunur
+> **Durum: v0.2.2 — Windows Tier 1.** Cihaz numaralandırma, salt-okunur
 > doğrulama, mantıksal dosya kopyası, SHA-256, manifest v2 + AKİS uyumlu v1,
 > `disk.json`, hash zincirli günlük ve `verify` hazır. **Tier 2 (tam imaj) ve
 > Linux/macOS henüz yok.** Yol haritası: [`docs/ROADMAP.md`](docs/ROADMAP.md).

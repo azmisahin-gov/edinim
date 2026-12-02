@@ -88,6 +88,8 @@ type getDiskAttributes struct {
 type diskInfo struct {
 	model      string
 	serial     string
+	vid        string
+	pid        string
 	sizeBytes  int64
 	sectorSize int64
 	bus        BusType
@@ -293,6 +295,9 @@ func List() ([]Device, error) {
 		info, ok := cache[v.disk]
 		if !ok && v.disk >= 0 {
 			info = readDiskInfo(v.disk)
+			if info.bus == BusUSB {
+				info.vid, info.pid = usbVidPidForSerial(info.serial)
+			}
 			cache[v.disk] = info
 		}
 		d := Device{
@@ -303,6 +308,8 @@ func List() ([]Device, error) {
 			SectorSize:     info.sectorSize,
 			Model:          info.model,
 			Serial:         info.serial,
+			VID:            info.vid,
+			PID:            info.pid,
 			BusType:        info.bus,
 			IsReadOnly:     info.readOnly,
 			PartitionStyle: info.style,
