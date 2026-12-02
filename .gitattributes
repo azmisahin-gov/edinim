@@ -1,0 +1,8 @@
+# Tüm metin dosyaları depoda ve checkout'ta LF kalsın (Windows'ta CRLF
+# gofmt/test çıktısını bozuyordu).
+* text=auto eol=lf
+*.go text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
