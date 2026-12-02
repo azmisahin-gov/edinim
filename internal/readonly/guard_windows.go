@@ -42,11 +42,12 @@ func (g *windowsGuard) Method() string {
 
 func (g *windowsGuard) Set() error {
 	script := fmt.Sprintf("select disk %d\r\nattributes disk set readonly\r\n", g.number)
-	if err := runDiskpart(script); err != nil {
+	out, err := runDiskpart(script)
+	if err != nil {
 		return fmt.Errorf("salt-okunur yapılamadı: %w", err)
 	}
 	if err := g.Verify(); err != nil {
-		return fmt.Errorf("salt-okunur doğrulanamadı: %w", err)
+		return fmt.Errorf("salt-okunur doğrulanamadı: %w (diskpart: %s)", err, compact(out))
 	}
 	return nil
 }
@@ -64,7 +65,7 @@ func (g *windowsGuard) Verify() error {
 
 func (g *windowsGuard) Release() error {
 	script := fmt.Sprintf("select disk %d\r\nattributes disk clear readonly\r\n", g.number)
-	if err := runDiskpart(script); err != nil {
+	if _, err := runDiskpart(script); err != nil {
 		return fmt.Errorf("salt-okunurluk kaldırılamadı: %w", err)
 	}
 	return nil
@@ -88,12 +89,22 @@ func (g *windowsGuard) readOnly() (bool, error) {
 	return ga.Attributes&diskAttributeReadOnly != 0, nil
 }
 
-func runDiskpart(script string) error {
+func runDiskpart(script string) (string, error) {
 	cmd := exec.Command("diskpart.exe")
 	cmd.Stdin = strings.NewReader(script)
 	out, err := cmd.CombinedOutput()
+	text := strings.TrimSpace(string(out))
 	if err != nil {
-		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+		return text, fmt.Errorf("%v: %s", err, text)
 	}
-	return nil
+	return text, nil
+}
+
+func compact(s string) string {
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " | ")
+	if len(s) > 400 {
+		s = s[:400] + "..."
+	}
+	return s
 }

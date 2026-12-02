@@ -38,22 +38,6 @@ jobs:
       - name: devices
         run: .\edinim.exe devices
 
-      - name: readonly tanisi
-        shell: powershell
-        run: |
-          $d = Get-Partition -DriveLetter Z | Get-Disk
-          Write-Host "VHD disk number=$($d.Number) readonly=$($d.IsReadOnly)"
-          @"
-          select disk $($d.Number)
-          attributes disk set readonly
-          attributes disk
-          "@ | diskpart
-          $d2 = Get-Disk -Number $d.Number
-          if ($d2.IsReadOnly) { Write-Host 'DISKPART-SET-OK' } else { Write-Host 'DISKPART-SET-FAIL' }
-          @"
-          select disk $($d.Number)
-          attributes disk clear readonly
-          "@ | diskpart
 
       - name: acquire (Tier 1)
         run: |
@@ -87,6 +71,7 @@ jobs:
           .\edinim.exe acquire -source C: -out C:\out2 -operator "Test" -yes
           if ($LASTEXITCODE -eq 0) { throw 'sistem diski kabul edildi' }
           Write-Host 'SYSTEM REJECT OK'
+          exit 0
 
       - name: cleanup
         if: always()
