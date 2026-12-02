@@ -1,0 +1,116 @@
+{
+  "schema": "akis.delil.v2",
+  "tool": {
+    "name": "Edinim",
+    "version": "0.1.0",
+    "engine": "go"
+  },
+  "acquiredAt": "2026-12-02T10:00:00Z",
+  "operator": {
+    "name": "Örnek Kullanıcı",
+    "registry": "0000",
+    "organization": "Örnek Kurum"
+  },
+  "delivery": {
+    "deliveredBy": "Örnek Teslim Eden",
+    "deliveredAt": "2026-12-01",
+    "place": "Örnek Mahkeme"
+  },
+  "device": {
+    "busType": "usb",
+    "model": "VendorCo ProductCode",
+    "serial": "000000000000",
+    "vid": "0781",
+    "pid": "5567",
+    "label": "DELIL-7",
+    "sizeBytes": 16000000000,
+    "removable": true,
+    "partitionStyle": "MBR",
+    "partitions": [
+      {
+        "number": 1,
+        "offsetBytes": 1048576,
+        "sizeBytes": 15998976000,
+        "type": "FAT32",
+        "driveLetter": "E"
+      }
+    ],
+    "volumes": [
+      {
+        "driveLetter": "E",
+        "fileSystem": "FAT32",
+        "label": "DELIL-7",
+        "volumeSerial": "1A2B3C4D",
+        "sizeBytes": 15998976000
+      }
+    ]
+  },
+  "method": {
+    "copyType": "logical-file-copy",
+    "readOnly": "yalnız okuma (GENERIC_READ)",
+    "hardwareWriteBlocker": false,
+    "badSectorPolicy": "record-and-continue",
+    "tool": {
+      "name": "Edinim",
+      "version": "0.1.0",
+      "engine": "go"
+    }
+  },
+  "content": {
+    "root": "icerik/ornek",
+    "fileCount": 1
+  },
+  "files": [
+    {
+      "name": "a.txt",
+      "relPath": "ornek/a.txt",
+      "packagePath": "icerik/ornek/a.txt",
+      "sizeBytes": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "modifiedAt": "2026-12-01T09:30:00Z"
+    }
+  ],
+  "log": [
+    {
+      "seq": 1,
+      "at": "2026-12-02T10:00:00Z",
+      "event": "acquire.start",
+      "detail": "kurgusal örnek",
+      "prev": "",
+      "hash": "fa6c54527e981b2c0d6351d418008684aee96919236120e2c2cfe1a3278c1672"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-02T10:00:01Z",
+      "event": "device.selected",
+      "detail": "USB · VendorCo ProductCode",
+      "prev": "fa6c54527e981b2c0d6351d418008684aee96919236120e2c2cfe1a3278c1672",
+      "hash": "75c0c368f40c26f00f765e59c8db2e6bdfd4c0e53ed17b05d3bf821107bda9fa"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-02T10:00:02Z",
+      "event": "readonly.set",
+      "detail": "yalnız okuma",
+      "prev": "75c0c368f40c26f00f765e59c8db2e6bdfd4c0e53ed17b05d3bf821107bda9fa",
+      "hash": "c3d0617af4f9ca05cf5ef6c2dea2780105782621d9d11915387152c9eefcd2ca"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-02T10:00:03Z",
+      "event": "file.copied",
+      "detail": "ornek/a.txt",
+      "prev": "c3d0617af4f9ca05cf5ef6c2dea2780105782621d9d11915387152c9eefcd2ca",
+      "hash": "71218c4bbd3b41cb3c1707f0654ba401425d5c5d07ee17ed40c7f5a4303f63fb"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-02T10:00:04Z",
+      "event": "manifest.written",
+      "detail": "akis.delil.v2",
+      "prev": "71218c4bbd3b41cb3c1707f0654ba401425d5c5d07ee17ed40c7f5a4303f63fb",
+      "hash": "68d533d468aeee9b41590424a967bb6965cd4654c69f779f69c1b47f1ec552f5"
+    }
+  ],
+  "notes": "Kurgusal örnek; gerçek delil değildir."
+}

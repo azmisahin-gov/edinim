@@ -1,0 +1,25 @@
+# Derleme çıktıları
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# Delil çıktıları ASLA commit edilmez
+*.dd
+*.E01
+*.e01
+*.zip
+delil.json
+delil.v2.json
+delil.log
+AKIS-Edinim-Hata-*.txt
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
