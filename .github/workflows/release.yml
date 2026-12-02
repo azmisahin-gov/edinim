@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: true
+
+      - name: build (windows/amd64)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p dist/akis-edinim-win
+          GOOS=windows GOARCH=amd64 go build -trimpath \
+            -ldflags "-s -w \
+              -X github.com/azmisahin-gov/edinim/internal/buildinfo.Version=${VERSION} \
+              -X github.com/azmisahin-gov/edinim/internal/buildinfo.Commit=${GITHUB_SHA::7} \
+              -X github.com/azmisahin-gov/edinim/internal/buildinfo.Date=${DATE}" \
+            -o dist/akis-edinim-win/edinim.exe ./cmd/edinim
+          cp packaging/BASLAT.bat packaging/OKUBENI.md dist/akis-edinim-win/
+          cd dist && zip -r akis-edinim-win.zip akis-edinim-win
+          sha256sum akis-edinim-win.zip > akis-edinim-win.zip.sha256
+
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/akis-edinim-win.zip dist/akis-edinim-win.zip.sha256 \
+            --title "Edinim $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md

@@ -69,6 +69,7 @@ type Volume struct {
 // Device, edinilen ortamın kimliğidir.
 type Device struct {
 	BusType        string      `json:"busType"`
+	Number         int         `json:"number,omitempty"`
 	Model          string      `json:"model,omitempty"`
 	Serial         string      `json:"serial,omitempty"`
 	VID            string      `json:"vid,omitempty"`
@@ -76,6 +77,9 @@ type Device struct {
 	Label          string      `json:"label,omitempty"`
 	SizeBytes      int64       `json:"sizeBytes,omitempty"`
 	Removable      bool        `json:"removable"`
+	IsReadOnly     bool        `json:"isReadOnly,omitempty"`
+	IsSystem       bool        `json:"isSystem,omitempty"`
+	IsBoot         bool        `json:"isBoot,omitempty"`
 	PartitionStyle string      `json:"partitionStyle,omitempty"`
 	Partitions     []Partition `json:"partitions,omitempty"`
 	Volumes        []Volume    `json:"volumes,omitempty"`
@@ -97,7 +101,9 @@ type File struct {
 	PackagePath string `json:"packagePath,omitempty"`
 	SizeBytes   int64  `json:"sizeBytes"`
 	SHA256      string `json:"sha256"`
+	CreatedAt   string `json:"createdAt,omitempty"`
 	ModifiedAt  string `json:"modifiedAt,omitempty"`
+	AccessedAt  string `json:"accessedAt,omitempty"`
 }
 
 // BadSector, okunamayan sektör aralığını kaydeder; sessizce atlanmaz.
@@ -137,6 +143,8 @@ type Manifest struct {
 	Image      *Image           `json:"image,omitempty"`
 	Files      []File           `json:"files,omitempty"`
 	Log        []logchain.Entry `json:"log"`
+	Warnings   []string         `json:"warnings,omitempty"`
+	Incomplete bool             `json:"incomplete,omitempty"`
 	Notes      string           `json:"notes,omitempty"`
 }
 

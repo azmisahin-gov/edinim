@@ -3,7 +3,12 @@
 // ayrı dosyalarda (build tag) uygulanır; bu paket saf veri tutar.
 package device
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+	"path/filepath"
+	"strings"
+)
 
 // BusType, ortamın veri yolu türüdür (kod; etiket değil).
 type BusType string
@@ -12,6 +17,8 @@ const (
 	BusUSB     BusType = "usb"
 	BusSD      BusType = "sd"
 	BusMMC     BusType = "mmc"
+	BusFixed   BusType = "fixed"
+	BusVirtual BusType = "virtual"
 	BusUnknown BusType = "unknown"
 )
 
@@ -34,18 +41,22 @@ type Volume struct {
 }
 
 // Device, edinilebilir bir ortamdır. ID platforma özgü kararlı kimliktir
-// (ör. Windows'ta disk numarası, Linux'ta /dev/sdX).
+// (ör. Windows'ta sürücü kökü).
 type Device struct {
 	ID             string
+	Number         int
+	SourcePath     string
 	BusType        BusType
 	Model          string
 	Serial         string
 	VID            string
 	PID            string
 	SizeBytes      int64
+	SectorSize     int64
 	Removable      bool
 	IsSystem       bool
 	IsBoot         bool
+	IsReadOnly     bool
 	PartitionStyle string
 	Partitions     []Partition
 	Volumes        []Volume
@@ -69,8 +80,43 @@ func (d Device) SafeSource() error {
 	return nil
 }
 
-// List, bu platformda bulunan ortamları döndürür.
-func List() ([]Device, error) { return nil, ErrNotImplemented }
+// NormalizeSource, "E", "E:", "E:\\" girdilerini "E:\\" biçimine getirir.
+func NormalizeSource(s string) string {
+	v := strings.TrimSpace(s)
+	v = strings.Trim(v, "\"'")
+	if len(v) == 1 {
+		v += ":"
+	}
+	if len(v) == 2 && v[1] == ':' {
+		v += `\`
+	}
+	if len(v) >= 3 && v[1] == ':' && v[2] != '\\' {
+		v = v[:2] + `\` + v[3:]
+	}
+	return v
+}
 
-// ByID, kimliğe göre tek ortam döndürür.
-func ByID(id string) (Device, error) { return Device{}, ErrNotImplemented }
+// Find, kaynak metnine göre tek ortam döndürür.
+func Find(source string) (Device, error) {
+	id := NormalizeSource(source)
+	if id == "" {
+		return Device{}, errors.New("kaynak boş")
+	}
+	list, err := List()
+	if err != nil {
+		return Device{}, err
+	}
+	for _, d := range list {
+		if strings.EqualFold(d.ID, id) {
+			return d, nil
+		}
+	}
+	if len(id) >= 2 {
+		for _, d := range list {
+			if strings.EqualFold(filepath.Clean(d.SourcePath), filepath.Clean(id)) {
+				return d, nil
+			}
+		}
+	}
+	return Device{}, fmt.Errorf("ortam bulunamadı: %s", source)
+}

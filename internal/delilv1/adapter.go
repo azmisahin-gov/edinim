@@ -4,6 +4,10 @@
 package delilv1
 
 import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/azmisahin-gov/edinim/internal/manifest"
@@ -72,7 +76,9 @@ type File struct {
 	PackagePath string `json:"packagePath,omitempty"`
 	SizeBytes   int64  `json:"sizeBytes"`
 	SHA256      string `json:"sha256"`
+	CreatedAt   string `json:"createdAt,omitempty"`
 	ModifiedAt  string `json:"modifiedAt,omitempty"`
+	AccessedAt  string `json:"accessedAt,omitempty"`
 }
 
 // FromV2, v2 manifestini v1 yapısına çevirir. Nil girdide nil döner.
@@ -103,7 +109,9 @@ func FromV2(m *manifest.Manifest) *Manifest {
 			PackagePath: f.PackagePath,
 			SizeBytes:   f.SizeBytes,
 			SHA256:      f.SHA256,
+			CreatedAt:   f.CreatedAt,
 			ModifiedAt:  f.ModifiedAt,
+			AccessedAt:  f.AccessedAt,
 		})
 	}
 	count := m.Content.FileCount
@@ -150,4 +158,32 @@ func FromV2(m *manifest.Manifest) *Manifest {
 		Files:   files,
 		Notes:   m.Notes,
 	}
+}
+
+// Save, v1 manifestini atomik olarak yazar.
+func Save(path string, m *Manifest) error {
+	b, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return fmt.Errorf("delil.json kodlanamadı: %w", err)
+	}
+	b = append(b, '\n')
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".delil-*.tmp")
+	if err != nil {
+		return fmt.Errorf("geçici dosya açılamadı: %w", err)
+	}
+	name := tmp.Name()
+	defer os.Remove(name)
+	if _, err := tmp.Write(b); err != nil {
+		tmp.Close()
+		return fmt.Errorf("delil.json yazılamadı: %w", err)
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return fmt.Errorf("delil.json diske işlenemedi: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("geçici dosya kapatılamadı: %w", err)
+	}
+	return os.Rename(name, path)
 }

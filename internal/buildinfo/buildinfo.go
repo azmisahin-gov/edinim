@@ -8,7 +8,7 @@ var (
 	// Name ürün değil, aletin kendisidir (rapor "Edinim v..." yazar).
 	Name = "Edinim"
 	// Version anlamsal sürümdür; adli kayıtta sabitlenir.
-	Version = "0.1.0"
+	Version = "0.2.0"
 	// Commit derlemenin git kısa özetidir.
 	Commit = "dev"
 	// Date derleme zamanıdır (UTC, RFC3339).

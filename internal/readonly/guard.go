@@ -3,7 +3,11 @@
 // write-blocker'ın yerine geçmez ve raporda böyle yazılır.
 package readonly
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/azmisahin-gov/edinim/internal/device"
+)
 
 // Guard, tek bir ortamın salt-okunurluğunu yönetir.
 type Guard interface {
@@ -13,12 +17,12 @@ type Guard interface {
 	Verify() error
 	// Release, aracın açtığı salt-okunurluğu kaldırır.
 	Release() error
-	// Method, raporda yazılacak yöntem metnidir (ör. diskpart komutu).
+	// Method, raporda yazılacak yöntem metnidir.
 	Method() string
 }
 
 // ErrNotImplemented, bu derlemede platform desteği olmadığını söyler.
 var ErrNotImplemented = errors.New("salt-okunur koruma bu derlemede uygulanmadı")
 
-// New, kimliğe göre bir Guard döndürür.
-func New(deviceID string) (Guard, error) { return nil, ErrNotImplemented }
+// New, cihaza göre bir Guard döndürür.
+func New(d device.Device) (Guard, error) { return newGuard(d) }

@@ -14,15 +14,15 @@ Sürümleme: anlamsal (`0.x.y` iskelet, `1.0.0` ilk üretim). Her faz sonunda
 - [x] PRD, mimari, manifest, güvenlik, test, devir, ADR
 - [x] Kurgusal örnek manifest + `verify` testi
 
-## Faz 0.5 — Windows çekirdeği (SIRADAKİ)
+## Faz 0.5 — Windows çekirdeği (TAMAMLANDI, v0.2.0)
 
-- [ ] `device_windows.go`: disk/volume numaralandırma (SetupAPI/CfgMgr32 veya `Win32_DiskDrive`)
-- [ ] Model, seri, VID/PID, kapasite, bölüm tablosu, birim seri no
-- [ ] Sistem/boot diski reddi + iki onaylı seçim
-- [ ] `readonly_windows.go`: yalnız `GENERIC_READ` + attribute doğrulama
-- [ ] Tier 1: dosya ağacı, SHA-256, hedef yapısı, manifest + v1 kopyası
-- [ ] İptal, ilerleme, hata yolları
-- [ ] VHD ile uçtan uca CI testi
+- [x] `device_windows.go`: disk/volume numaralandırma (SetupAPI/CfgMgr32 veya `Win32_DiskDrive`)
+- [x] Model, seri, kapasite, bus türü, birim bilgisi (bölüm tablosu sınırlı)
+- [x] Sistem/boot diski reddi + onay
+- [x] `readonly_windows.go`: yalnız `GENERIC_READ` + attribute doğrulama
+- [x] Tier 1: dosya ağacı, SHA-256, hedef yapısı, manifest + v1 kopyası
+- [x] İptal, ilerleme, hata yolları (temel)
+- [x] VHD ile uçtan uca CI testi
 - [ ] AKİS'in paketi hatasız yüklemesi (elle doğrulama)
 
 **Bitti ölçütü:** Kurgusal VHD'den Tier 1 paket üretilir; `verify` geçer;

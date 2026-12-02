@@ -16,3 +16,20 @@
 - Kurgusal örnek manifest ve `verify` testi.
 
 Henüz yok: cihaz numaralandırma, salt-okunur koruma, Tier 1/Tier 2 motoru.
+
+## v0.2.0 — 2026-12-02
+
+Windows Tier 1 edinme motoru.
+
+- **Cihaz:** sürücü harfiyle numaralandırma; model, seri, kapasite, bus türü,
+  birim etiketi/seri no; sistem diski işareti.
+- **Salt-okunur:** `diskpart` ile ayarlanır, `IOCTL_DISK_GET_DISK_ATTRIBUTES`
+  ile doğrulanır; kaldırılması garanti edilir.
+- **Tier 1:** dosya ağacı korunarak kopyalama; akış SHA-256; dosya zamanları.
+- **Paket:** `delil.v2.json`, AKİS uyumlu `delil.json`, `disk.json`, `delil.log`
+  ve ZIP.
+- **Güvenlik:** sistem/boot diski reddi; hedefin kaynakta olması reddi; boş alan
+  kontrolü; sessiz hata yok.
+- **CLI:** `devices`, `acquire` (sihirbaz + bayraklar), `verify`.
+- **Windows uçtan uca test:** VHD ile CI'da Tier 1 + `verify` + sistem reddi.
+- **Paketleme:** `edinim.exe` + `BASLAT.bat`; sürümlü GitHub Release.
